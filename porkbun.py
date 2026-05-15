@@ -210,11 +210,11 @@ class PorkbunAPI:
         }
         if subdomain:
             data["subdomain"] = subdomain
-        return self._request(f"domain/addUrlForwarding/{domain}", data)
+        return self._request(f"domain/addUrlForward/{domain}", data)
 
     def url_delete(self, domain, record_id):
         """Delete URL forward"""
-        return self._request(f"domain/deleteUrlForwarding/{domain}/{record_id}")
+        return self._request(f"domain/deleteUrlForward/{domain}/{record_id}")
 
 
 # ============================================================================

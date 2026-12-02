@@ -1,6 +1,5 @@
 """
 Interactive menu-driven CLI for Porkbun
-Author: Luke Steuber
 """
 import csv
 import json
@@ -10,7 +9,7 @@ from io import StringIO
 
 from tabulate import tabulate
 
-from .api import DNS_TYPES, PorkbunAPI
+from .api import DNS_TYPES, PorkbunAPI, private_file_opener
 
 # Optional: questionary for interactive mode
 try:
@@ -294,7 +293,7 @@ def interactive_domains(api):
                     if output:
                         with open(f"{output}.crt", 'w') as f:
                             f.write(res.get('certificatechain', ''))
-                        with open(f"{output}.key", 'w') as f:
+                        with open(f"{output}.key", 'w', opener=private_file_opener) as f:
                             f.write(res.get('privatekey', ''))
                         print(f"\nSSL files saved: {output}.crt, {output}.key\n")
                     else:
@@ -422,7 +421,7 @@ def interactive_mode():
     """Interactive menu-driven CLI"""
     if not HAS_QUESTIONARY:
         print("Interactive mode requires 'questionary' package.", file=sys.stderr)
-        print("Install with: pip install porkbun-cli[interactive]", file=sys.stderr)
+        print("Install from the repository with: pip install '.[interactive]'", file=sys.stderr)
         sys.exit(1)
 
     api = PorkbunAPI()

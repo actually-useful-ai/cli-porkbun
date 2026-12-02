@@ -1,9 +1,9 @@
 """
 Porkbun CLI - Command-line interface
-Author: Luke Steuber
 """
 import argparse
 import csv
+import getpass
 import json
 import os
 import sys
@@ -11,7 +11,7 @@ from io import StringIO
 
 from tabulate import tabulate
 
-from .api import CONFIG_DIR, CONFIG_FILE, DNS_TYPES, PorkbunAPI
+from .api import CONFIG_DIR, CONFIG_FILE, DNS_TYPES, PorkbunAPI, private_file_opener
 from .interactive import interactive_mode
 
 
@@ -21,20 +21,19 @@ from .interactive import interactive_mode
 
 def cmd_configure(args):
     """Configure API credentials"""
-    os.makedirs(CONFIG_DIR, exist_ok=True)
+    os.makedirs(CONFIG_DIR, mode=0o700, exist_ok=True)
 
     print("Porkbun API Configuration")
     print("Get your API keys at: https://porkbun.com/account/api")
     print()
 
-    apikey = input("Enter API Key: ").strip()
-    secretapikey = input("Enter Secret API Key: ").strip()
+    apikey = getpass.getpass("Enter API Key: ").strip()
+    secretapikey = getpass.getpass("Enter Secret API Key: ").strip()
 
     config = {"apikey": apikey, "secretapikey": secretapikey}
 
-    with open(CONFIG_FILE, 'w') as f:
+    with open(CONFIG_FILE, 'w', opener=private_file_opener) as f:
         json.dump(config, f, indent=4)
-    os.chmod(CONFIG_FILE, 0o600)
     print(f"Configuration saved to {CONFIG_FILE}")
 
 
@@ -194,7 +193,7 @@ def cmd_domain_ssl(args):
             base = args.output
             with open(f"{base}.crt", 'w') as f:
                 f.write(res.get('certificatechain', ''))
-            with open(f"{base}.key", 'w') as f:
+            with open(f"{base}.key", 'w', opener=private_file_opener) as f:
                 f.write(res.get('privatekey', ''))
             with open(f"{base}.ca", 'w') as f:
                 f.write(res.get('intermediatecertificate', ''))

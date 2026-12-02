@@ -1,6 +1,5 @@
 """
 Porkbun API wrapper
-Author: Luke Steuber
 """
 import json
 import os
@@ -17,6 +16,23 @@ DNS_TYPES = [
     "A", "AAAA", "CNAME", "ALIAS", "MX", "TXT",
     "NS", "SRV", "TLSA", "CAA", "HTTPS", "SVCB", "SSHFP"
 ]
+
+
+def private_file_opener(path, flags):
+    """Create owner-only files and restrict existing files before writing."""
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags & ~os.O_TRUNC, 0o600)
+    try:
+        if hasattr(os, "fchmod"):
+            os.fchmod(fd, 0o600)
+        else:
+            os.chmod(path, 0o600)
+        if flags & os.O_TRUNC:
+            os.ftruncate(fd, 0)
+    except BaseException:
+        os.close(fd)
+        raise
+    return fd
 
 
 class PorkbunAPI:
@@ -53,7 +69,7 @@ class PorkbunAPI:
             payload.update(data)
 
         try:
-            response = requests.post(url, json=payload)
+            response = requests.post(url, json=payload, timeout=30)
             # Try to parse JSON even on error responses
             try:
                 result = response.json()

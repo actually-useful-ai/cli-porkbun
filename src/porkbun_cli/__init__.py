@@ -1,10 +1,8 @@
 """
 Porkbun CLI - Domain and DNS management tool
-Author: Luke Steuber
 """
 
-__version__ = "1.0.0"
-__author__ = "Luke Steuber"
+__version__ = "1.0.1"
 
 from .api import DNS_TYPES, PorkbunAPI
 

@@ -18,6 +18,9 @@ wheels/
 *.egg-info/
 *.egg
 .env
+.env.*
+*.key
+config.json
 .venv
 venv/
 ENV/

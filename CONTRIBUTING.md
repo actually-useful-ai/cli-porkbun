@@ -27,7 +27,7 @@ I'm open to suggestions that:
 1. **Fork the repository**
 2. **Create a feature branch**: `git checkout -b feature/your-feature-name`
 3. **Make your changes**
-4. **Test thoroughly** with real Porkbun API credentials
+4. **Run the offline mocked tests** described below
 5. **Commit with clear messages**: `git commit -m "Add feature: description"`
 6. **Push to your fork**: `git push origin feature/your-feature-name`
 7. **Open a Pull Request**
@@ -43,11 +43,13 @@ I'm open to suggestions that:
 ### Testing
 
 Before submitting a PR:
-- Test all commands with your Porkbun API credentials
+
+- Run `python -m unittest discover -s tests -v`; these tests mock API calls and need no credentials
+- Check `porkbun --help` and the help for any changed command
 - Verify table output formatting
 - Test error handling (invalid domains, API errors, etc.)
 - Ensure config file handling works correctly
-- Test on both Python 3.8+ versions
+- Check compatibility with Python 3.8 and later
 
 ### Areas for Contribution
 
@@ -58,10 +60,9 @@ Before submitting a PR:
 - Documentation improvements
 
 **Medium Priority**:
-- Output formatting options (JSON, CSV)
-- Batch operations
-- Domain search functionality
-- SSL certificate management
+- Improvements to bulk import and export
+- Domain availability checks
+- Certificate export error handling
 
 **Low Priority**:
 - Shell completion scripts
@@ -80,24 +81,25 @@ To keep the tool simple and focused:
 
 ```bash
 # Clone the repository
-git clone https://github.com/lukeslp/porkbun-cli.git
-cd porkbun-cli
+git clone https://github.com/actually-useful-ai/cli-porkbun.git
+cd cli-porkbun
 
-# Install dependencies
-pip install -r requirements.txt
+# Install the package with the existing development dependencies
+python -m pip install -e '.[dev]'
 
-# Set up API credentials
-porkbun configure
+# Run offline tests and check command help
+python -m unittest discover -s tests -v
+porkbun --help
+porkbun dns create --help
 ```
 
 ### API Credentials
 
-You'll need Porkbun API credentials for testing:
-1. Log in to your Porkbun account
-2. Go to API Access section
-3. Generate API key and secret
-4. Run `porkbun configure` and enter your credentials when prompted
-5. Credentials are stored in `~/.config/porkbun-cli/config.json`
+The default tests mock API responses and do not read real credentials or contact Porkbun.
+Use temporary directories for configuration and certificate files in tests.
+Live API testing is optional and requires a separate Porkbun account setup; mutation
+commands can change DNS or incur registration charges. Never commit credentials or
+exported private keys.
 
 ## Command Structure
 
@@ -120,9 +122,4 @@ Feel free to open an issue for any questions about contributing.
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the MIT License.
-
----
-
-**Author**: Luke Steuber (dr.eamer.dev)
-**Project**: Porkbun CLI
+Contributions are licensed under the [MIT License](LICENSE).
